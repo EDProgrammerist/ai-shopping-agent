@@ -2,6 +2,6 @@
   "$schema": "./node_modules/convex/schemas/convex.schema.json",
   "node": {
     "nodeVersion": "24",
-    "externalPackages": ["@browserbasehq/stagehand", "@browserbasehq/sdk", "zod"]
+    "externalPackages": ["@browserbasehq/stagehand", "@browserbasehq/sdk", "@sentry/node", "zod"]
   }
 }

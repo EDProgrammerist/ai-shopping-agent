@@ -102,6 +102,7 @@ export const job = internalQuery({
     const steps = await ctx.db.query("runSteps").withIndex("by_run", (q) => q.eq("runId", runId)).collect();
     return {
       status: run.status,
+      userId: run.userId,
       query,
       product: product && { title: product.title, url: product.url },
       browserbaseSessionId: user?.browserbaseSessionId,

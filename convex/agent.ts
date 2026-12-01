@@ -1,7 +1,9 @@
 "use node";
 
+import { captureAgentError, monitorAgentRun } from "./sentry";
 import Browserbase from "@browserbasehq/sdk";
 import { browserbase, Stagehand, type StagehandBrowser } from "@browserbasehq/stagehand";
+import * as Sentry from "@sentry/node";
 import { v } from "convex/values";
 import { z } from "zod";
 import { internal } from "./_generated/api";
@@ -48,9 +50,11 @@ const SearchResults = z.object({
 /** One segment of a run. A hand back after a pause starts a new segment on the same browser. */
 export const runSegment = internalAction({
   args: { runId: v.id("runs") },
-  handler: async (ctx, { runId }) => {
+  handler: (ctx, { runId }) => monitorAgentRun(runId, async (span) => {
     const job = await ctx.runQuery(internal.runs.job, { runId });
     if (job?.status !== "running") return;
+    Sentry.setTag("userId", job.userId);
+    span.setAttribute("userId", job.userId);
 
     const segmentStart = Date.now();
     const step = async (kind: string, label: string) => {
@@ -170,6 +174,9 @@ export const runSegment = internalAction({
       }
     } catch (error) {
       if (!(error instanceof Exit)) {
+        captureAgentError(error, error instanceof AgentError ? error.message : "Shopping agent browser operation failed");
+        Sentry.logger.error("Shopping agent run failed", { runId, userId: job.userId });
+        span.setStatus({ code: 2, message: "internal_error" });
         console.error(`Run ${runId} failed`, error);
         outcome = {
           status: "failed",
@@ -179,6 +186,12 @@ export const runSegment = internalAction({
     }
 
     const metrics = await stagehand?.metrics().catch(() => undefined);
+    if (metrics) {
+      span.setAttributes({
+        "gen_ai.usage.input_tokens": metrics.totalPromptTokens,
+        "gen_ai.usage.output_tokens": metrics.totalCompletionTokens,
+      });
+    }
     await stagehand?.close().catch(() => {});
     // The browser stays open (keepAlive) for the user until they close it.
     await browser?.disconnect().catch(() => {});
@@ -192,7 +205,7 @@ export const runSegment = internalAction({
         browserSeconds: Math.round((Date.now() - segmentStart) / 1000),
       },
     });
-  },
+  }),
 });
 
 /** A new keepAlive session on the user's Context, so the cart (and any sign-in) carries over between runs. */

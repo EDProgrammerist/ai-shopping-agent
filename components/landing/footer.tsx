@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import footerImage from "@/public/images/footer.png";
 import { Logo } from "@/components/logo";
+import footerImage from "@/public/images/footer-moonlit-V2.webp";
 
 const columns = [
   {
@@ -50,12 +50,12 @@ export function Footer() {
           className="object-cover"
         />
         <video
-          className="absolute inset-0 size-full object-cover"
-          data-src="/videos/footer.mp4"
-          autoPlay
+          className="absolute inset-0 size-full object-cover opacity-0 data-[playing]:opacity-100 motion-reduce:hidden"
+          data-src="/videos/footer-moonlit-V2.mp4"
           muted
           loop
           playsInline
+          preload="none"
           aria-hidden
         />
       </div>

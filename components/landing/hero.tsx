@@ -1,79 +1,71 @@
+import { ArrowRight, CirclePlay } from "lucide-react";
+import { Barlow_Condensed } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Play } from "lucide-react";
-import heroImage from "@/public/images/hero.png";
-import headphonesBlack from "@/public/images/headphones-black.png";
+import heroImage from "@/public/images/hero-visor.webp";
+
+const heroDisplay = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: "600",
+});
+const artworkFit = "object-cover object-[83%_top] lg:object-top";
 
 export function Hero() {
   return (
-    <section className="relative isolate flex min-h-[760px] flex-col overflow-hidden lg:h-svh">
-      {/* Background: still image for instant paint, looping video on top once it loads. */}
-      <div className="absolute inset-0 -z-10">
-        <Image
-          src={heroImage}
-          alt=""
-          fill
-          fetchPriority="high"
-          placeholder="blur"
-          sizes="100vw"
-          className="object-cover object-[72%_center]"
-        />
-        <video
-          className="absolute inset-0 size-full object-cover object-[72%_center]"
-          src="/videos/hero.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/70 to-transparent lg:via-background/40" />
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background to-transparent" />
-      </div>
-
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 pt-28 pb-16">
-        <div className="max-w-2xl">
-          <h1 className="font-display text-5xl leading-[0.95] font-semibold uppercase tracking-tight sm:text-7xl xl:text-[5.5rem]">
-            <span className="animate-fade-up block [animation-delay:250ms]">Meet your</span>
-            <span className="animate-fade-up text-chrome block [animation-delay:400ms]">
-              shopping agent.
-            </span>
+    <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden bg-background lg:flex lg:min-h-[max(44rem,100svh)] lg:items-center">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-28 pb-6 sm:pt-32 lg:pt-28 lg:pb-20">
+        <div className="lg:w-[57%]">
+          <h1
+            id="hero-heading"
+            className={`${heroDisplay.className} text-[clamp(2.25rem,12.6vw,5.125rem)] leading-[0.96] tracking-[-0.01em] uppercase lg:text-[clamp(3.75rem,7.1vw,6.625rem)]`}
+          >
+            <span className="block">Meet your</span>{" "}
+            <span className="block text-[#bec9d6]">shopping agent.</span>
           </h1>
-          <p className="animate-fade-up mt-7 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg [animation-delay:550ms]">
-            An AI that opens a real browser, searches the store for you, compares the options and
+
+          <p className="mt-5 max-w-[42ch] text-base leading-relaxed text-foreground/75 sm:mt-6 sm:text-lg">
+            An AI that opens a real browser, searches Target for you, compares the options and
             adds the best pick to your cart. You watch every click.
           </p>
-          <div className="animate-fade-up mt-10 flex flex-wrap gap-4 [animation-delay:700ms]">
+
+          <div className="mt-7 flex flex-wrap gap-3 sm:mt-8 sm:gap-4">
             <Link
               href="/sign-up"
-              className="group flex items-center gap-3 rounded-md bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] text-background transition hover:bg-white hover:shadow-[0_0_40px_-8px] hover:shadow-brand/60"
+              className="group inline-flex min-h-12 items-center gap-2.5 rounded-md bg-foreground px-4 text-xs font-semibold tracking-[0.08em] text-background uppercase transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:gap-3 sm:px-6"
             >
               Start for free
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+              <ArrowRight aria-hidden className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
             </Link>
             <a
               href="#demo"
-              className="flex items-center gap-3 rounded-md border border-white/15 px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] backdrop-blur transition hover:border-white/40 hover:bg-white/5"
+              className="inline-flex min-h-12 items-center gap-2.5 rounded-md border border-foreground/30 px-4 text-xs font-semibold tracking-[0.08em] text-foreground uppercase transition-colors hover:border-foreground/55 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:gap-3 sm:px-6"
             >
-              <span className="grid size-5 place-items-center rounded-full border border-white/40">
-                <Play className="size-2.5 fill-current" />
-              </span>
+              <CirclePlay aria-hidden className="size-[18px]" />
               See it in action
             </a>
           </div>
         </div>
       </div>
 
-      {/* Floating result card over the image (desktop only). */}
-      <div className="glass animate-fade-up pointer-events-none absolute right-[8%] bottom-32 hidden rounded-xl p-3 pr-6 [animation-delay:1100ms] xl:block">
-        <div className="animate-float flex items-center gap-3">
-          <Image src={headphonesBlack} alt="" className="size-12 rounded-lg object-cover" sizes="48px" />
-          <div className="text-sm">
-            <p className="font-medium">Best pick found</p>
-            <p className="text-muted-foreground">$129.99 · ★ 4.6</p>
-          </div>
-        </div>
+      <div aria-hidden className="pointer-events-none relative aspect-[10/9] sm:aspect-[3/2] lg:absolute lg:inset-x-0 lg:top-10 lg:bottom-0 lg:aspect-auto">
+        <Image
+          src={heroImage}
+          alt=""
+          fill
+          fetchPriority="high"
+          loading="eager"
+          sizes="100vw"
+          className={artworkFit}
+        />
+        <video
+          data-src="/videos/hero-visor.mp4"
+          className={`absolute inset-0 size-full opacity-0 data-[playing]:opacity-100 motion-reduce:hidden ${artworkFit}`}
+          loop
+          muted
+          playsInline
+          preload="none"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,var(--color-background),transparent_9%,transparent_82%,var(--color-background))] lg:bg-[linear-gradient(to_right,var(--color-background),transparent_34%),linear-gradient(to_bottom,var(--color-background),transparent_11%,transparent_84%,var(--color-background))]" />
       </div>
     </section>
   );
