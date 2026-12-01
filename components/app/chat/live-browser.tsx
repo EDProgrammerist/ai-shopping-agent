@@ -11,6 +11,7 @@ type Props = {
   helpRequest?: string;
   /** Browserbase live view of the user's browser. Only the owner ever receives it. */
   liveViewUrl?: string;
+  takeoverPending: boolean;
   onTakeControl: () => void;
   onHandBack: () => void;
   onClose: () => void;
@@ -20,7 +21,9 @@ type Props = {
  * The Browserbase live view. Read-only while the agent drives; otherwise the user can use it
  * (sign in, address, payment). It stays open until the user closes it.
  */
-export function LiveBrowser({ state, activity, helpRequest, liveViewUrl, onTakeControl, onHandBack, onClose }: Props) {
+export function LiveBrowser({ state, activity, helpRequest, liveViewUrl, takeoverPending, onTakeControl, onHandBack, onClose }: Props) {
+  const canBrowse = state === "user" || state === "idle";
+
   return (
     <div className="flex h-full flex-col bg-black/20">
       <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4">
@@ -35,9 +38,15 @@ export function LiveBrowser({ state, activity, helpRequest, liveViewUrl, onTakeC
         </div>
         <StateBadge state={state} />
         {(state === "agent" || state === "waiting") && (
-          <Button onClick={onTakeControl} variant={state === "waiting" ? "default" : "outline"} size="sm" className="gap-1.5">
+          <Button
+            onClick={onTakeControl}
+            disabled={takeoverPending}
+            variant={state === "waiting" ? "default" : "outline"}
+            size="sm"
+            className="gap-1.5"
+          >
             <Hand />
-            Take control
+            {takeoverPending ? "Pausing…" : "Take control"}
           </Button>
         )}
         {state === "user" && (
@@ -71,7 +80,8 @@ export function LiveBrowser({ state, activity, helpRequest, liveViewUrl, onTakeC
               title="Live browser"
               sandbox="allow-same-origin allow-scripts"
               allow="clipboard-read; clipboard-write"
-              className={cn("size-full", state === "agent" && "pointer-events-none")}
+              tabIndex={canBrowse ? undefined : -1}
+              className={cn("block size-full", !canBrowse && "pointer-events-none")}
             />
           ) : (
             <div className="skeleton size-full" />
@@ -82,7 +92,7 @@ export function LiveBrowser({ state, activity, helpRequest, liveViewUrl, onTakeC
             {/* Blocks input while the agent drives */}
             <div className="absolute inset-0 z-10 cursor-not-allowed" />
             {activity && (
-              <div className="glass absolute inset-x-4 bottom-4 z-10 flex items-center gap-3 rounded-lg px-4 py-2.5 text-xs">
+              <div className="absolute inset-x-4 bottom-4 z-10 flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-2.5 text-xs">
                 <span className="size-1.5 animate-pulse rounded-full bg-brand" />
                 <span className="text-foreground/90">{activity}</span>
               </div>
@@ -91,7 +101,7 @@ export function LiveBrowser({ state, activity, helpRequest, liveViewUrl, onTakeC
         )}
 
         {state === "user" && (
-          <div className="glass absolute top-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-xs">
+          <div className="pointer-events-none absolute top-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs">
             <Hand className="size-3.5 text-brand" />
             You’re in control. Your agent is paused.
           </div>
@@ -142,7 +152,7 @@ function StateBadge({ state }: { state: BrowserState }) {
 
 function Overlay({ icon, title, body, action }: { icon: React.ReactNode; title: string; body: string; action?: React.ReactNode }) {
   return (
-    <div className="absolute inset-0 z-10 grid place-items-center bg-background/70 p-6 backdrop-blur-sm">
+    <div className="absolute inset-0 z-10 grid place-items-center bg-background/70 p-6">
       <div className="max-w-xs text-center">
         <span className="mx-auto grid size-11 place-items-center rounded-full border border-white/10 bg-white/5">{icon}</span>
         <p className="mt-4 font-medium">{title}</p>

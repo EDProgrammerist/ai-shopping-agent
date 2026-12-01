@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
@@ -42,6 +42,18 @@ const promptSuggestions = [
   "Restock my usual paper towels",
 ];
 
+const desktopMediaQuery = "(min-width: 64rem)"; // Tailwind's lg breakpoint.
+
+function subscribeToDesktop(onChange: () => void) {
+  const media = window.matchMedia(desktopMediaQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function isDesktopViewport() {
+  return window.matchMedia(desktopMediaQuery).matches;
+}
+
 /**
  * One conversation: chat on the left, live browser on the right (tabs on mobile).
  * Without an id it's a new chat; the first message creates the conversation.
@@ -59,6 +71,7 @@ export function ChatView({ conversationId }: { conversationId?: string }) {
   const closeBrowser = useMutation(api.runs.closeBrowser);
   const [tab, setTab] = useState("chat");
   const [error, setError] = useState<string>();
+  const isDesktop = useSyncExternalStore(subscribeToDesktop, isDesktopViewport, () => false);
 
   if (conversationId && chat === undefined) return <ChatSkeleton />;
   if (conversationId && chat === null) return <ConversationNotFound />;
@@ -116,15 +129,16 @@ export function ChatView({ conversationId }: { conversationId?: string }) {
       activity={latestRun?.status === "running" ? latestRun.steps.at(-1)?.label : undefined}
       helpRequest={latestRun?.helpRequest}
       liveViewUrl={liveViewUrl}
+      takeoverPending={browser === "agent" && latestRun?.pauseRequested === true}
       onTakeControl={onTakeControl}
       onHandBack={() => runId && void attempt(() => handBack({ runId }))}
       onClose={() => void attempt(() => closeBrowser({}))}
     />
   );
 
-  return (
-    <>
-      {/* Desktop: resizable split */}
+  // Mount only one layout so a hidden iframe can't open a second live stream.
+  if (isDesktop) {
+    return (
       <div className="hidden min-h-0 flex-1 lg:flex">
         <ResizablePanelGroup>
           <ResizablePanel defaultSize="44" minSize="32">
@@ -136,28 +150,29 @@ export function ChatView({ conversationId }: { conversationId?: string }) {
           </ResizablePanel>
         </ResizablePanelGroup>
       </div>
+    );
+  }
 
-      {/* Mobile and tablet: Chat / Browser tabs */}
-      <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 gap-0 lg:hidden">
-        <div className="border-b border-border px-3 py-2">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="chat">Chat</TabsTrigger>
-            <TabsTrigger value="browser" className="gap-2">
-              Browser
-              {(browser === "agent" || browser === "waiting") && (
-                <StatusDot status={browser === "agent" ? "running" : "paused"} />
-              )}
-            </TabsTrigger>
-          </TabsList>
-        </div>
-        <TabsContent value="chat" className="min-h-0 flex-1">
-          {chatPanel}
-        </TabsContent>
-        <TabsContent value="browser" className="min-h-0 flex-1">
-          {liveBrowser}
-        </TabsContent>
-      </Tabs>
-    </>
+  return (
+    <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 gap-0 lg:hidden">
+      <div className="border-b border-border px-3 py-2">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="chat">Chat</TabsTrigger>
+          <TabsTrigger value="browser" className="gap-2">
+            Browser
+            {(browser === "agent" || browser === "waiting") && (
+              <StatusDot status={browser === "agent" ? "running" : "paused"} />
+            )}
+          </TabsTrigger>
+        </TabsList>
+      </div>
+      <TabsContent value="chat" className="min-h-0 flex-1">
+        {chatPanel}
+      </TabsContent>
+      <TabsContent value="browser" className="min-h-0 flex-1">
+        {liveBrowser}
+      </TabsContent>
+    </Tabs>
   );
 }
 

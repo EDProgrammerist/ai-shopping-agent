@@ -169,7 +169,7 @@ export function conversationStatus(run: Doc<"runs"> | null | undefined): Convers
 }
 
 export function browserState(run: Doc<"runs"> | null | undefined, browserOpen: boolean): BrowserState {
-  if (run?.status === "running") return run.pauseRequested ? "user" : "agent";
+  if (run?.status === "running") return "agent";
   if (run?.status === "paused_for_user") return run.pauseRequested ? "user" : "waiting";
   return browserOpen ? "idle" : "asleep";
 }

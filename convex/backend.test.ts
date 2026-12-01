@@ -107,9 +107,10 @@ test("takeover: the agent pauses at its next step, hand back resumes, help reque
 
   expect(await browser()).toBe("agent");
   await sarah.mutation(api.runs.takeControl, { runId });
-  expect(await browser()).toBe("user");
+  expect(await browser()).toBe("agent");
   expect(await t.mutation(internal.runs.step, { runId, kind: "search", label: "Searching" })).toBe("pause");
   expect((await latestRun(c)).status).toBe("paused_for_user");
+  expect(await browser()).toBe("user");
 
   await sarah.mutation(api.runs.handBack, { runId });
   expect(await browser()).toBe("agent");
