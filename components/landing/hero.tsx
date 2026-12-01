@@ -2,7 +2,7 @@ import { ArrowRight, CirclePlay } from "lucide-react";
 import { Barlow_Condensed } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
-import heroImage from "@/public/images/hero-visor.webp";
+import heroImage from "@/public/images/hero-visor-v2.webp";
 
 const heroDisplay = Barlow_Condensed({
   subsets: ["latin"],

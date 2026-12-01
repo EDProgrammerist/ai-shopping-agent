@@ -10,8 +10,8 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
 
-// ponytail: fixed pipeline (search → pick top 3, or add one product to the cart). Stagehand's LLM calls
-// go through Browserbase Model Gateway on the Browserbase key. Add an LLM orchestrator for free-form follow-ups later.
+// ponytail: fixed pipeline (search → pick top 3, or add one product to the cart).
+// Stagehand uses Gemini directly when the deployment has a Gemini key.
 
 function apiKey() {
   const key = process.env.BROWSERBASE_API_KEY;
@@ -77,7 +77,11 @@ export const runSegment = internalAction({
             .connect({ apiKey: apiKey(), sessionId: job.browserbaseSessionId })
             .catch(() => launch(ctx, runId, job.contextId))
         : await launch(ctx, runId, job.contextId);
-      stagehand = await Stagehand.create({ browser });
+      const geminiKey = process.env.GEMINI_API_KEY;
+      stagehand = await Stagehand.create({
+        browser,
+        model: geminiKey ? { modelName: "google/gemini-3.1-flash-lite", apiKey: geminiKey } : undefined,
+      });
       const page = (await browser.context.activePage()) ?? (await browser.context.newPage());
       // Also resizes browsers opened before the size changed.
       await page.setViewportSize(VIEWPORT.width, VIEWPORT.height).catch(() => {});
